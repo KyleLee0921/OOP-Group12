@@ -1,0 +1,45 @@
+PASS: savings type
+PASS: checking type
+PASS: polymorphic interest
+PASS: savings rejects overdraft
+PASS: checking permits overdraft
+PASS: exact overdraft limit
+PASS: overdraft exceeded
+PASS: deposit restores balance
+PASS: transfer balances
+PASS: exactly two transfer records
+PASS: transfer record types
+PASS: transfer record values
+PASS: transfer record accounts
+PASS: frozen destination
+PASS: frozen source
+PASS: frozen deposit
+PASS: self transfer
+PASS: missing destination
+PASS: insufficient transfer funds
+PASS: invalid deposit 0.0
+PASS: invalid withdrawal 0.0
+PASS: invalid transfer 0.0
+PASS: invalid deposit -1.0
+PASS: invalid withdrawal -1.0
+PASS: invalid transfer -1.0
+PASS: invalid deposit NaN
+PASS: invalid withdrawal NaN
+PASS: invalid transfer NaN
+PASS: invalid deposit Infinity
+PASS: invalid withdrawal Infinity
+PASS: invalid transfer Infinity
+PASS: invalid deposit -Infinity
+PASS: invalid withdrawal -Infinity
+PASS: invalid transfer -Infinity
+PASS: all rejected operations preserve balances and records
+PASS: transfer uses overdraft rule
+PASS: balance inquiry
+PASS: deposit overflow
+PASS: transfer overflow
+PASS: overflow preserves balances
+PASS: invalid initial balance
+PASS: invalid overdraft
+PASS: invalid interest rate
+PASS: serialization round trip
+ALL 44 CHECKS PASSED

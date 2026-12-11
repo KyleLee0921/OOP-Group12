@@ -3,16 +3,14 @@ package com.onlinebank;
 import com.onlinebank.exception.AccountFrozenException;
 import com.onlinebank.exception.AccountLockedException;
 import com.onlinebank.exception.BankException;
-import com.onlinebank.exception.InsufficientBalanceException;
-import com.onlinebank.exception.InvalidAmountException;
 import com.onlinebank.exception.InvalidLoginException;
 import com.onlinebank.exception.UnauthorizedException;
 import com.onlinebank.model.Account;
+import com.onlinebank.model.SavingsAccount;
+import com.onlinebank.model.CheckingAccount;
 import com.onlinebank.model.Admin;
 import com.onlinebank.model.BankData;
 import com.onlinebank.model.Customer;
-import com.onlinebank.model.Transaction;
-import com.onlinebank.model.TransactionType;
 import com.onlinebank.model.User;
 import com.onlinebank.service.AdminService;
 import com.onlinebank.service.AuthService;
@@ -23,48 +21,6 @@ import com.onlinebank.service.AuthService;
  * 未來開發 C 完成 CLI 選單後，可在此直接啟動 CLI 介面。
  */
 public class Main {
-
-    /**
-     * 暫時測試用帳戶子類別（待開發 B 完成 SavingsAccount / CheckingAccount 後即可替換）。
-     */
-    private static class BasicTestAccount extends Account {
-        private static final long serialVersionUID = 1L;
-        private final String typeLabel;
-
-        public BasicTestAccount(String accountNumber, String ownerUserId, double initialBalance, String typeLabel) {
-            super(accountNumber, ownerUserId, initialBalance);
-            this.typeLabel = typeLabel;
-        }
-
-        @Override
-        public String getAccountType() {
-            return typeLabel;
-        }
-
-        @Override
-        public void withdraw(double amount)
-                throws AccountFrozenException, InvalidAmountException, InsufficientBalanceException {
-            validateActive();
-            validatePositiveAmount(amount);
-            if (getBalance() < amount) {
-                throw new InsufficientBalanceException("餘額不足，目前餘額: " + getBalance());
-            }
-            adjustBalance(-amount);
-            addTransaction(new Transaction(
-                    TransactionType.WITHDRAWAL,
-                    amount,
-                    getAccountNumber(),
-                    null,
-                    getBalance(),
-                    "測試帳戶提款"
-            ));
-        }
-
-        @Override
-        public double calculateInterest() {
-            return 0.0;
-        }
-    }
 
     public static void main(String[] args) {
         System.out.println("=== Online Bank Administration System — 開發 A 基礎架構驗證 ===");
@@ -88,8 +44,8 @@ public class Main {
             System.out.println("\n[測試 1] 管理員登入成功: " + loggedInAdmin);
 
             // 3. 驗證 1 對多開戶（為 cust01 開立 2 個帳戶）
-            Account acc1 = new BasicTestAccount("ACC-1001", "cust01", 5000.0, "TEST_SAVINGS");
-            Account acc2 = new BasicTestAccount("ACC-1002", "cust01", 2000.0, "TEST_CHECKING");
+            Account acc1 = new SavingsAccount("ACC-1001", "cust01", 5000.0, 0.02);
+            Account acc2 = new CheckingAccount("ACC-1002", "cust01", 2000.0, 500.0);
             adminService.openAccountForCustomer(loggedInAdmin, "cust01", acc1);
             adminService.openAccountForCustomer(loggedInAdmin, "cust01", acc2);
             System.out.println("[測試 2] 已為 cust01 開立 2 個帳戶，目前持有帳戶數: "

@@ -29,7 +29,7 @@ public abstract class Account implements Serializable {
         if (ownerUserId == null || ownerUserId.trim().isEmpty()) {
             throw new IllegalArgumentException("ownerUserId 不可為空");
         }
-        if (initialBalance < 0) {
+        if (!Double.isFinite(initialBalance) || initialBalance < 0) {
             throw new IllegalArgumentException("初始餘額不可為負數");
         }
         this.accountNumber = accountNumber.trim();
@@ -61,6 +61,9 @@ public abstract class Account implements Serializable {
     public void deposit(double amount) throws AccountFrozenException, InvalidAmountException {
         validateActive();
         validatePositiveAmount(amount);
+        if (!Double.isFinite(balance + amount)) {
+            throw new InvalidAmountException("Balance overflow");
+        }
         adjustBalance(amount);
         addTransaction(new Transaction(
                 TransactionType.DEPOSIT,
@@ -92,9 +95,39 @@ public abstract class Account implements Serializable {
      * 檢查交易金額必須大於 0。
      */
     protected void validatePositiveAmount(double amount) throws InvalidAmountException {
-        if (amount <= 0) {
+        if (!Double.isFinite(amount) || amount <= 0) {
             throw new InvalidAmountException("交易金額必須大於 0，收到: " + amount);
         }
+    }
+
+    /** Default debit rule for accounts without overdraft. */
+    protected double minimumBalance() { return 0.0; }
+
+    /** Single-threaded in-memory transfer; no duplicate deposit/withdraw records. */
+    public final void transferTo(Account target, double amount)
+            throws com.onlinebank.exception.BankException {
+        if (target == null || accountNumber.equals(target.accountNumber)) {
+            throw new com.onlinebank.exception.BankException("Invalid transfer destination");
+        }
+        validateActive();
+        target.validateActive();
+        validatePositiveAmount(amount);
+        double sourceAfter = balance - amount;
+        double targetAfter = target.balance + amount;
+        if (sourceAfter < minimumBalance()) {
+            throw new InsufficientBalanceException("Insufficient available funds");
+        }
+        if (!Double.isFinite(sourceAfter) || !Double.isFinite(targetAfter)) {
+            throw new InvalidAmountException("Balance overflow");
+        }
+        Transaction outgoing = new Transaction(TransactionType.TRANSFER_OUT, amount,
+                accountNumber, target.accountNumber, sourceAfter, "Transfer out");
+        Transaction incoming = new Transaction(TransactionType.TRANSFER_IN, amount,
+                accountNumber, target.accountNumber, targetAfter, "Transfer in");
+        balance = sourceAfter;
+        target.balance = targetAfter;
+        transactions.add(outgoing);
+        target.transactions.add(incoming);
     }
 
     public String getAccountNumber() {
