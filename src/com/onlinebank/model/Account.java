@@ -1,0 +1,135 @@
+package com.onlinebank.model;
+
+import com.onlinebank.exception.AccountFrozenException;
+import com.onlinebank.exception.InsufficientBalanceException;
+import com.onlinebank.exception.InvalidAmountException;
+
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * 銀行帳戶抽象父類別（展現封裝、抽象化與多型基礎）。
+ * 供開發 B 繼承並實作 SavingsAccount（活存帳戶）與 CheckingAccount（支票帳戶）。
+ */
+public abstract class Account implements Serializable {
+    private static final long serialVersionUID = 1L;
+
+    private final String accountNumber;
+    private final String ownerUserId;
+    private double balance;
+    private boolean frozen;
+    private final List<Transaction> transactions;
+
+    public Account(String accountNumber, String ownerUserId, double initialBalance) {
+        if (accountNumber == null || accountNumber.trim().isEmpty()) {
+            throw new IllegalArgumentException("accountNumber 不可為空");
+        }
+        if (ownerUserId == null || ownerUserId.trim().isEmpty()) {
+            throw new IllegalArgumentException("ownerUserId 不可為空");
+        }
+        if (initialBalance < 0) {
+            throw new IllegalArgumentException("初始餘額不可為負數");
+        }
+        this.accountNumber = accountNumber.trim();
+        this.ownerUserId = ownerUserId.trim();
+        this.balance = initialBalance;
+        this.frozen = false;
+        this.transactions = new ArrayList<>();
+    }
+
+    /**
+     * 取得帳戶類型名稱（例如 "SAVINGS" 或 "CHECKING"），由子類別實作。
+     */
+    public abstract String getAccountType();
+
+    /**
+     * 提款（多型方法）：由開發 B 在各子類別實作不同規則（如活存不可透支、支票帳戶有透支額度）。
+     */
+    public abstract void withdraw(double amount)
+            throws AccountFrozenException, InvalidAmountException, InsufficientBalanceException;
+
+    /**
+     * 計算利息（多型方法）：由開發 B 在各子類別實作不同利率或 0 利息邏輯。
+     */
+    public abstract double calculateInterest();
+
+    /**
+     * 存款（共用邏輯）：檢查凍結狀態與正數金額後增加餘額，並寫入交易紀錄。
+     */
+    public void deposit(double amount) throws AccountFrozenException, InvalidAmountException {
+        validateActive();
+        validatePositiveAmount(amount);
+        adjustBalance(amount);
+        addTransaction(new Transaction(
+                TransactionType.DEPOSIT,
+                amount,
+                null,
+                this.accountNumber,
+                this.balance,
+                "帳戶存款"
+        ));
+    }
+
+    /**
+     * 供子類別安全調整餘額的受保護方法（維持 balance 欄位為 private 的封裝性）。
+     */
+    protected void adjustBalance(double delta) {
+        this.balance += delta;
+    }
+
+    /**
+     * 檢查帳戶是否處於凍結狀態，若已凍結則拋出 AccountFrozenException。
+     */
+    protected void validateActive() throws AccountFrozenException {
+        if (this.frozen) {
+            throw new AccountFrozenException("帳戶 " + accountNumber + " 已被凍結，無法進行交易");
+        }
+    }
+
+    /**
+     * 檢查交易金額必須大於 0。
+     */
+    protected void validatePositiveAmount(double amount) throws InvalidAmountException {
+        if (amount <= 0) {
+            throw new InvalidAmountException("交易金額必須大於 0，收到: " + amount);
+        }
+    }
+
+    public String getAccountNumber() {
+        return accountNumber;
+    }
+
+    public String getOwnerUserId() {
+        return ownerUserId;
+    }
+
+    public double getBalance() {
+        return balance;
+    }
+
+    public boolean isFrozen() {
+        return frozen;
+    }
+
+    public void setFrozen(boolean frozen) {
+        this.frozen = frozen;
+    }
+
+    public void addTransaction(Transaction transaction) {
+        if (transaction != null) {
+            this.transactions.add(transaction);
+        }
+    }
+
+    public List<Transaction> getTransactions() {
+        return Collections.unmodifiableList(transactions);
+    }
+
+    @Override
+    public String toString() {
+        return String.format("[%s] 帳號=%s, 戶主=%s, 餘額=%.2f, 狀態=%s",
+                getAccountType(), accountNumber, ownerUserId, balance, frozen ? "FROZEN" : "ACTIVE");
+    }
+}
