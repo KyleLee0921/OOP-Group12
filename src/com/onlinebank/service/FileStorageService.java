@@ -40,7 +40,7 @@ public class FileStorageService implements StorageService {
         // 2. 決定實際要存檔的路徑（如果呼叫者傳 null 或空字串，就用預設檔名）
         String actualPath = (filePath == null || filePath.trim().isEmpty())
                 ? DEFAULT_FILE_PATH
-                : filePath;
+                : filePath.trim();
 
         File targetFile = new File(actualPath);
         // 建立一個暫存檔物件，檔名例如 "bank_data.dat.tmp"
@@ -90,7 +90,7 @@ public class FileStorageService implements StorageService {
         // 1. 決定實際要讀取的檔案路徑
         String actualPath = (filePath == null || filePath.trim().isEmpty())
                 ? DEFAULT_FILE_PATH
-                : filePath;
+                : filePath.trim();
 
         File targetFile = new File(actualPath);
 
