@@ -62,7 +62,7 @@ public abstract class Account implements Serializable {
         validateActive();
         validatePositiveAmount(amount);
         if (!Double.isFinite(balance + amount)) {
-            throw new InvalidAmountException("Balance overflow");
+            throw new InvalidAmountException("餘額超出可處理範圍（溢位）");
         }
         adjustBalance(amount);
         addTransaction(new Transaction(
@@ -107,7 +107,7 @@ public abstract class Account implements Serializable {
     public final void transferTo(Account target, double amount)
             throws com.onlinebank.exception.BankException {
         if (target == null || accountNumber.equals(target.accountNumber)) {
-            throw new com.onlinebank.exception.BankException("Invalid transfer destination");
+            throw new com.onlinebank.exception.BankException("轉帳對象無效（不可為空或轉給自己）");
         }
         validateActive();
         target.validateActive();
@@ -115,15 +115,15 @@ public abstract class Account implements Serializable {
         double sourceAfter = balance - amount;
         double targetAfter = target.balance + amount;
         if (sourceAfter < minimumBalance()) {
-            throw new InsufficientBalanceException("Insufficient available funds");
+            throw new InsufficientBalanceException("可用餘額不足");
         }
         if (!Double.isFinite(sourceAfter) || !Double.isFinite(targetAfter)) {
-            throw new InvalidAmountException("Balance overflow");
+            throw new InvalidAmountException("餘額超出可處理範圍（溢位）");
         }
         Transaction outgoing = new Transaction(TransactionType.TRANSFER_OUT, amount,
-                accountNumber, target.accountNumber, sourceAfter, "Transfer out");
+                accountNumber, target.accountNumber, sourceAfter, "轉出");
         Transaction incoming = new Transaction(TransactionType.TRANSFER_IN, amount,
-                accountNumber, target.accountNumber, targetAfter, "Transfer in");
+                accountNumber, target.accountNumber, targetAfter, "轉入");
         balance = sourceAfter;
         target.balance = targetAfter;
         transactions.add(outgoing);

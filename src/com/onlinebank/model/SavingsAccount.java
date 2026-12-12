@@ -12,7 +12,7 @@ public class SavingsAccount extends Account {
                          double initialBalance, double interestRate) {
         super(accountNumber, ownerUserId, initialBalance);
         if (!Double.isFinite(interestRate) || interestRate < 0) {
-            throw new IllegalArgumentException("Invalid interestRate");
+            throw new IllegalArgumentException("利率必須為有限的非負數");
         }
         this.interestRate = interestRate;
     }
@@ -30,13 +30,13 @@ public class SavingsAccount extends Account {
         validatePositiveAmount(amount);
         double after = getBalance() - amount;
         if (after < minimumBalance()) {
-            throw new InsufficientBalanceException("Insufficient available funds");
+            throw new InsufficientBalanceException("餘額不足");
         }
         if (!Double.isFinite(after)) {
-            throw new InvalidAmountException("Balance overflow");
+            throw new InvalidAmountException("餘額超出可處理範圍（溢位）");
         }
         Transaction record = new Transaction(TransactionType.WITHDRAWAL,
-                amount, getAccountNumber(), null, after, "SAVINGS withdrawal");
+                amount, getAccountNumber(), null, after, "活存帳戶提款");
         adjustBalance(-amount);
         addTransaction(record);
     }

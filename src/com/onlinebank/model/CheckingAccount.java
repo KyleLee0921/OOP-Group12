@@ -12,7 +12,7 @@ public class CheckingAccount extends Account {
                          double initialBalance, double overdraftLimit) {
         super(accountNumber, ownerUserId, initialBalance);
         if (!Double.isFinite(overdraftLimit) || overdraftLimit < 0) {
-            throw new IllegalArgumentException("Invalid overdraftLimit");
+            throw new IllegalArgumentException("透支額度必須為有限的非負數");
         }
         this.overdraftLimit = overdraftLimit;
     }
@@ -32,13 +32,13 @@ public class CheckingAccount extends Account {
         validatePositiveAmount(amount);
         double after = getBalance() - amount;
         if (after < minimumBalance()) {
-            throw new InsufficientBalanceException("Insufficient available funds");
+            throw new InsufficientBalanceException("可用餘額不足（已超過透支額度）");
         }
         if (!Double.isFinite(after)) {
-            throw new InvalidAmountException("Balance overflow");
+            throw new InvalidAmountException("餘額超出可處理範圍（溢位）");
         }
         Transaction record = new Transaction(TransactionType.WITHDRAWAL,
-                amount, getAccountNumber(), null, after, "CHECKING withdrawal");
+                amount, getAccountNumber(), null, after, "支票帳戶提款");
         adjustBalance(-amount);
         addTransaction(record);
     }

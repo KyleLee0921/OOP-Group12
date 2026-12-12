@@ -9,13 +9,13 @@ public class TransactionService {
     private final BankData bankData;
 
     public TransactionService(BankData bankData) {
-        if (bankData == null) throw new IllegalArgumentException("bankData is null");
+        if (bankData == null) throw new IllegalArgumentException("bankData 不可為 null");
         this.bankData = bankData;
     }
 
     private Account findAccount(String accountNumber) throws AccountNotFoundException {
         Account account = bankData.getAccount(accountNumber);
-        if (account == null) throw new AccountNotFoundException("Account not found: " + accountNumber);
+        if (account == null) throw new AccountNotFoundException("查無銀行帳號: " + accountNumber);
         return account;
     }
 
