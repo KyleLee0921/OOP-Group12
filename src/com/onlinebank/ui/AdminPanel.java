@@ -30,8 +30,9 @@ import java.awt.GridLayout;
 import java.util.List;
 
 /**
- * 銀行管理員 Swing 圖形介面面板。
- * 提供新增客戶、開立活存/支票帳戶、凍結/解凍帳戶、解鎖使用者與全系統檢視功能。
+ * Bank Administrator dashboard panel in Swing UI.
+ * Supports registering customers, opening Savings/Checking accounts,
+ * freezing/unfreezing accounts, unlocking users, and viewing system-wide records.
  */
 public class AdminPanel extends JPanel {
     private static final long serialVersionUID = 1L;
@@ -54,16 +55,16 @@ public class AdminPanel extends JPanel {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
 
-        // 1. 頂部標題與登出列
+        // 1. Top bar
         JPanel topBar = new JPanel(new BorderLayout());
         topBar.setBackground(new Color(44, 62, 80));
         topBar.setBorder(BorderFactory.createEmptyBorder(10, 14, 10, 14));
 
-        welcomeLabel = new JLabel("銀行管理員後台");
+        welcomeLabel = new JLabel("Admin Console");
         welcomeLabel.setForeground(Color.WHITE);
         welcomeLabel.setFont(SwingUI.uiFont(Font.BOLD, 16));
 
-        JButton logoutBtn = new JButton("登出");
+        JButton logoutBtn = new JButton("Logout");
         logoutBtn.setFont(SwingUI.uiFont(Font.PLAIN, 13));
         logoutBtn.addActionListener(e -> parentUI.logout());
 
@@ -71,12 +72,12 @@ public class AdminPanel extends JPanel {
         topBar.add(logoutBtn, BorderLayout.EAST);
         add(topBar, BorderLayout.NORTH);
 
-        // 2. 分頁：使用者管理 / 銀行帳戶管理
+        // 2. Tabs: User Management / Account Management
         JTabbedPane tabbedPane = new JTabbedPane();
         tabbedPane.setFont(SwingUI.uiFont(Font.BOLD, 13));
 
-        // --- Tab 1: 使用者管理 ---
-        String[] userCols = {"使用者 ID", "姓名", "角色", "狀態", "失敗次數", "持有帳戶數"};
+        // --- Tab 1: Users ---
+        String[] userCols = {"User ID", "Name", "Role", "Status", "Failed Attempts", "Accounts"};
         userTableModel = new DefaultTableModel(userCols, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -90,9 +91,9 @@ public class AdminPanel extends JPanel {
         userTable.getTableHeader().setFont(SwingUI.uiFont(Font.BOLD, 13));
 
         JPanel userActions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
-        JButton addCustomerBtn = new JButton("新增客戶");
-        JButton unlockUserBtn = new JButton("解鎖選取使用者");
-        JButton refreshUsersBtn = new JButton("重新整理");
+        JButton addCustomerBtn = new JButton("Register Customer");
+        JButton unlockUserBtn = new JButton("Unlock Selected User");
+        JButton refreshUsersBtn = new JButton("Refresh");
         for (JButton b : new JButton[]{addCustomerBtn, unlockUserBtn, refreshUsersBtn}) {
             b.setFont(SwingUI.uiFont(Font.PLAIN, 13));
             userActions.add(b);
@@ -105,8 +106,8 @@ public class AdminPanel extends JPanel {
         userTab.add(new JScrollPane(userTable), BorderLayout.CENTER);
         userTab.add(userActions, BorderLayout.SOUTH);
 
-        // --- Tab 2: 銀行帳戶管理 ---
-        String[] accCols = {"銀行帳號", "類型", "戶主 ID", "餘額", "狀態"};
+        // --- Tab 2: Accounts ---
+        String[] accCols = {"Account No.", "Type", "Owner ID", "Balance", "Status"};
         accountTableModel = new DefaultTableModel(accCols, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -120,10 +121,10 @@ public class AdminPanel extends JPanel {
         accountTable.getTableHeader().setFont(SwingUI.uiFont(Font.BOLD, 13));
 
         JPanel accActions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
-        JButton openAccBtn = new JButton("為客戶開立新帳戶");
-        JButton freezeBtn = new JButton("凍結選取帳戶");
-        JButton unfreezeBtn = new JButton("解凍選取帳戶");
-        JButton refreshAccBtn = new JButton("重新整理");
+        JButton openAccBtn = new JButton("Open New Account");
+        JButton freezeBtn = new JButton("Freeze Selected");
+        JButton unfreezeBtn = new JButton("Unfreeze Selected");
+        JButton refreshAccBtn = new JButton("Refresh");
         for (JButton b : new JButton[]{openAccBtn, freezeBtn, unfreezeBtn, refreshAccBtn}) {
             b.setFont(SwingUI.uiFont(Font.PLAIN, 13));
             accActions.add(b);
@@ -137,14 +138,14 @@ public class AdminPanel extends JPanel {
         accTab.add(new JScrollPane(accountTable), BorderLayout.CENTER);
         accTab.add(accActions, BorderLayout.SOUTH);
 
-        tabbedPane.addTab("使用者與權限管理", userTab);
-        tabbedPane.addTab("銀行帳戶管理", accTab);
+        tabbedPane.addTab("User & Security Management", userTab);
+        tabbedPane.addTab("Bank Account Management", accTab);
         add(tabbedPane, BorderLayout.CENTER);
     }
 
     public void setAdmin(Admin admin) {
         this.currentAdmin = admin;
-        welcomeLabel.setText(String.format("銀行管理員後台 — %s (%s / %s)",
+        welcomeLabel.setText(String.format("Admin Console — %s (%s / %s)",
                 admin.getName(), admin.getUserId(), admin.getEmployeeId()));
         refreshAll();
     }
@@ -164,7 +165,7 @@ public class AdminPanel extends JPanel {
                         u.getUserId(),
                         u.getName(),
                         u.getRole(),
-                        u.isLocked() ? "已鎖定 (LOCKED)" : "正常 (ACTIVE)",
+                        u.isLocked() ? "LOCKED" : "ACTIVE",
                         u.getFailedLoginAttempts(),
                         accCount
                 });
@@ -178,11 +179,12 @@ public class AdminPanel extends JPanel {
                         a.getAccountType(),
                         a.getOwnerUserId(),
                         String.format("%.2f", a.getBalance()),
-                        a.isFrozen() ? "已凍結 (FROZEN)" : "正常 (ACTIVE)"
+                        a.isFrozen() ? "FROZEN" : "ACTIVE"
                 });
             }
         } catch (BankException ex) {
-            JOptionPane.showMessageDialog(this, "載入資料失敗：" + ex.getMessage(), "錯誤", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Failed to load data: " + ex.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -192,14 +194,15 @@ public class AdminPanel extends JPanel {
         JPasswordField pwdField = new JPasswordField(14);
 
         JPanel form = new JPanel(new GridLayout(3, 2, 8, 8));
-        form.add(new JLabel("新客戶 ID："));
+        form.add(new JLabel("Customer User ID:"));
         form.add(idField);
-        form.add(new JLabel("姓名："));
+        form.add(new JLabel("Full Name:"));
         form.add(nameField);
-        form.add(new JLabel("登入密碼："));
+        form.add(new JLabel("Initial Password:"));
         form.add(pwdField);
 
-        int res = JOptionPane.showConfirmDialog(this, form, "新增客戶帳號", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        int res = JOptionPane.showConfirmDialog(this, form, "Register New Customer",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (res != JOptionPane.OK_OPTION) {
             return;
         }
@@ -213,16 +216,19 @@ public class AdminPanel extends JPanel {
             );
             parentUI.saveData();
             refreshAll();
-            JOptionPane.showMessageDialog(this, "客戶建立成功！", "成功", JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Customer registered successfully!",
+                    "Success", JOptionPane.INFORMATION_MESSAGE);
         } catch (BankException | IllegalArgumentException ex) {
-            JOptionPane.showMessageDialog(this, "建立失敗：" + ex.getMessage(), "錯誤", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Registration failed: " + ex.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
     private void handleUnlockUser() {
         int row = userTable.getSelectedRow();
         if (row < 0) {
-            JOptionPane.showMessageDialog(this, "請先在表格中點選要解鎖的使用者。", "提示", JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Please select a user from the table first.",
+                    "Notice", JOptionPane.INFORMATION_MESSAGE);
             return;
         }
         String targetUserId = (String) userTableModel.getValueAt(row, 0);
@@ -230,43 +236,46 @@ public class AdminPanel extends JPanel {
             adminService.unlockUser(currentAdmin, targetUserId);
             parentUI.saveData();
             refreshAll();
-            JOptionPane.showMessageDialog(this, "已成功解鎖使用者：" + targetUserId, "成功", JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Successfully unlocked user: " + targetUserId,
+                    "Success", JOptionPane.INFORMATION_MESSAGE);
         } catch (BankException ex) {
-            JOptionPane.showMessageDialog(this, "解鎖失敗：" + ex.getMessage(), "錯誤", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Unlock failed: " + ex.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
     private void handleOpenAccount() {
         JTextField customerIdField = new JTextField(14);
         JTextField accNoField = new JTextField("ACC-" + (1000 + (int) (Math.random() * 9000)), 14);
-        JComboBox<String> typeCombo = new JComboBox<>(new String[]{"活存帳戶 (SAVINGS)", "支票帳戶 (CHECKING)"});
+        JComboBox<String> typeCombo = new JComboBox<>(new String[]{"Savings Account (SAVINGS)", "Checking Account (CHECKING)"});
         JTextField initBalanceField = new JTextField("1000", 14);
         JTextField extraField = new JTextField("0.02", 14);
-        JLabel extraLabel = new JLabel("年利率（例如 0.02）：");
+        JLabel extraLabel = new JLabel("Interest Rate (e.g. 0.02):");
 
         typeCombo.addActionListener(e -> {
             if (typeCombo.getSelectedIndex() == 0) {
-                extraLabel.setText("年利率（例如 0.02）：");
+                extraLabel.setText("Interest Rate (e.g. 0.02):");
                 extraField.setText("0.02");
             } else {
-                extraLabel.setText("透支額度（例如 5000）：");
+                extraLabel.setText("Overdraft Limit (e.g. 5000):");
                 extraField.setText("5000");
             }
         });
 
         JPanel form = new JPanel(new GridLayout(5, 2, 8, 8));
-        form.add(new JLabel("客戶 ID："));
+        form.add(new JLabel("Customer ID:"));
         form.add(customerIdField);
-        form.add(new JLabel("新銀行帳號："));
+        form.add(new JLabel("New Account No.:"));
         form.add(accNoField);
-        form.add(new JLabel("帳戶類型："));
+        form.add(new JLabel("Account Type:"));
         form.add(typeCombo);
-        form.add(new JLabel("初始餘額："));
+        form.add(new JLabel("Initial Balance:"));
         form.add(initBalanceField);
         form.add(extraLabel);
         form.add(extraField);
 
-        int res = JOptionPane.showConfirmDialog(this, form, "為客戶開立新帳戶", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        int res = JOptionPane.showConfirmDialog(this, form, "Open New Bank Account",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (res != JOptionPane.OK_OPTION) {
             return;
         }
@@ -284,18 +293,22 @@ public class AdminPanel extends JPanel {
             adminService.openAccountForCustomer(currentAdmin, custId, newAccount);
             parentUI.saveData();
             refreshAll();
-            JOptionPane.showMessageDialog(this, "開戶成功！帳號：" + accNo, "成功", JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Account opened successfully! Account No.: " + accNo,
+                    "Success", JOptionPane.INFORMATION_MESSAGE);
         } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "初始餘額與利率/透支額度必須是有效數字！", "輸入錯誤", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Initial balance and rate/overdraft limit must be valid numbers.",
+                    "Input Error", JOptionPane.WARNING_MESSAGE);
         } catch (BankException | IllegalArgumentException ex) {
-            JOptionPane.showMessageDialog(this, "開戶失敗：" + ex.getMessage(), "錯誤", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Failed to open account: " + ex.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
     private void handleSetFrozen(boolean freeze) {
         int row = accountTable.getSelectedRow();
         if (row < 0) {
-            JOptionPane.showMessageDialog(this, "請先在表格中點選一個銀行帳戶。", "提示", JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Please select a bank account from the table first.",
+                    "Notice", JOptionPane.INFORMATION_MESSAGE);
             return;
         }
         String accNo = (String) accountTableModel.getValueAt(row, 0);
@@ -308,10 +321,11 @@ public class AdminPanel extends JPanel {
             parentUI.saveData();
             refreshAll();
             JOptionPane.showMessageDialog(this,
-                    (freeze ? "已凍結帳戶：" : "已解凍帳戶：") + accNo,
-                    "成功", JOptionPane.INFORMATION_MESSAGE);
+                    (freeze ? "Account frozen: " : "Account unfrozen: ") + accNo,
+                    "Success", JOptionPane.INFORMATION_MESSAGE);
         } catch (BankException ex) {
-            JOptionPane.showMessageDialog(this, "操作失敗：" + ex.getMessage(), "錯誤", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Operation failed: " + ex.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 }

@@ -25,7 +25,7 @@ public class TransactionHistoryService {
      */
     public List<Transaction> getAll(Account account) {
         if (account == null) {
-            throw new IllegalArgumentException("帳戶不可為 null");
+            throw new IllegalArgumentException("Account cannot be null");
         }
 
         List<Transaction> result = new ArrayList<>(account.getTransactions());
@@ -44,7 +44,7 @@ public class TransactionHistoryService {
      */
     public List<Transaction> filterByType(Account account, TransactionType type) {
         if (type == null) {
-            throw new IllegalArgumentException("交易類型不可為 null");
+            throw new IllegalArgumentException("TransactionType cannot be null");
         }
 
         List<Transaction> all = getAll(account);
@@ -66,7 +66,7 @@ public class TransactionHistoryService {
      */
     public List<Transaction> getRecent(Account account, int n) {
         if (account == null) {
-            throw new IllegalArgumentException("帳戶不可為 null");
+            throw new IllegalArgumentException("Account cannot be null");
         }
         if (n <= 0) {
             return Collections.emptyList();

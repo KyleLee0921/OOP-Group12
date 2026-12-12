@@ -23,7 +23,7 @@ public class BankData implements Serializable {
 
     public void addUser(User user) {
         if (user == null) {
-            throw new IllegalArgumentException("user 不可為 null");
+            throw new IllegalArgumentException("user cannot be null");
         }
         users.put(user.getUserId(), user);
     }
@@ -42,7 +42,7 @@ public class BankData implements Serializable {
 
     public void addAccount(Account account) {
         if (account == null) {
-            throw new IllegalArgumentException("account 不可為 null");
+            throw new IllegalArgumentException("account cannot be null");
         }
         accounts.put(account.getAccountNumber(), account);
     }

@@ -11,8 +11,8 @@ import com.onlinebank.service.AdminService;
 import java.util.List;
 
 /**
- * 管理員功能選單（開發 C 負責）。
- * 提供新增客戶、開立活存/支票帳戶、凍結/解凍帳戶、解鎖使用者與檢視清單等功能。
+ * CLI Administrator menu.
+ * Supports customer registration, account opening, freezing/unfreezing, user unlocking, and listing.
  */
 public class AdminMenu {
     private static final String ACCOUNT_PREFIX = "ACC-";
@@ -26,25 +26,22 @@ public class AdminMenu {
         this.adminService = adminService;
     }
 
-    /**
-     * 顯示管理員選單並處理操作直到登出。
-     */
     public void show(Admin admin) {
         boolean loggedIn = true;
         while (loggedIn) {
-            System.out.println("\n=== 管理員選單 [" + admin.getName() + " / " + admin.getEmployeeId() + "] ===");
-            System.out.println("1. 新增客戶");
-            System.out.println("2. 為客戶開立銀行帳戶");
-            System.out.println("3. 凍結帳戶");
-            System.out.println("4. 解凍帳戶");
-            System.out.println("5. 解鎖被鎖定的使用者");
-            System.out.println("6. 檢視所有使用者");
-            System.out.println("7. 檢視所有帳戶");
-            System.out.println("0. 登出");
+            System.out.println("\n=== Admin Menu [" + admin.getName() + " / " + admin.getEmployeeId() + "] ===");
+            System.out.println("1. Register New Customer");
+            System.out.println("2. Open Bank Account for Customer");
+            System.out.println("3. Freeze Account");
+            System.out.println("4. Unfreeze Account");
+            System.out.println("5. Unlock Locked User");
+            System.out.println("6. View All Users");
+            System.out.println("7. View All Accounts");
+            System.out.println("0. Logout");
 
-            String choice = ui.readLine("請選擇功能: ");
+            String choice = ui.readLine("Select an option: ");
             if (choice == null || "0".equals(choice)) {
-                System.out.println("已登出管理員帳號。");
+                System.out.println("Logged out of admin session.");
                 loggedIn = false;
                 continue;
             }
@@ -72,23 +69,23 @@ public class AdminMenu {
                     handleListAccounts(admin);
                     break;
                 default:
-                    System.out.println("無效的選項，請重新輸入。");
+                    System.out.println("Invalid option. Please try again.");
                     break;
             }
         }
     }
 
     private void handleRegisterCustomer(Admin admin) {
-        System.out.println("\n--- 新增客戶 ---");
-        String userId = ui.readNonEmptyLine("請輸入客戶 ID (輸入 0 取消): ");
+        System.out.println("\n--- Register New Customer ---");
+        String userId = ui.readNonEmptyLine("Enter Customer ID (0 to cancel): ");
         if (userId == null || "0".equals(userId)) {
             return;
         }
-        String name = ui.readNonEmptyLine("請輸入客戶姓名: ");
+        String name = ui.readNonEmptyLine("Enter Customer Name: ");
         if (name == null) {
             return;
         }
-        String password = ui.readNonEmptyLine("請輸入初始密碼: ");
+        String password = ui.readNonEmptyLine("Enter Initial Password: ");
         if (password == null) {
             return;
         }
@@ -96,29 +93,29 @@ public class AdminMenu {
         try {
             User customer = adminService.registerCustomer(admin, userId, name, password);
             ui.saveData();
-            System.out.println("新增客戶成功：" + customer);
+            System.out.println("Customer registered: " + customer);
         } catch (BankException | IllegalArgumentException e) {
-            System.out.println("新增客戶失敗：" + e.getMessage());
+            System.out.println("Registration failed: " + e.getMessage());
         }
     }
 
     private void handleOpenAccount(Admin admin) {
-        System.out.println("\n--- 為客戶開立銀行帳戶 ---");
-        String customerUserId = ui.readNonEmptyLine("請輸入客戶 ID (輸入 0 取消): ");
+        System.out.println("\n--- Open Bank Account ---");
+        String customerUserId = ui.readNonEmptyLine("Enter Customer ID (0 to cancel): ");
         if (customerUserId == null || "0".equals(customerUserId)) {
             return;
         }
 
-        System.out.println("請選擇帳戶類型：");
-        System.out.println("1. 活期存款帳戶 (SavingsAccount)");
-        System.out.println("2. 支票帳戶 (CheckingAccount)");
-        System.out.println("0. 取消");
-        String typeChoice = ui.readLine("請選擇: ");
+        System.out.println("Select Account Type:");
+        System.out.println("1. Savings Account (SavingsAccount)");
+        System.out.println("2. Checking Account (CheckingAccount)");
+        System.out.println("0. Cancel");
+        String typeChoice = ui.readLine("Select: ");
         if (typeChoice == null || "0".equals(typeChoice)) {
             return;
         }
         if (!"1".equals(typeChoice) && !"2".equals(typeChoice)) {
-            System.out.println("無效的帳戶類型。");
+            System.out.println("Invalid account type.");
             return;
         }
 
@@ -126,17 +123,17 @@ public class AdminMenu {
         try {
             suggestedNumber = generateNextAccountNumber(admin);
         } catch (BankException e) {
-            System.out.println("操作失敗：" + e.getMessage());
+            System.out.println("Operation failed: " + e.getMessage());
             return;
         }
 
-        String inputAccountNo = ui.readLine("請輸入銀行帳號 (直接按 Enter 自動產生 " + suggestedNumber + "): ");
+        String inputAccountNo = ui.readLine("Enter Account Number (press Enter for " + suggestedNumber + "): ");
         if (inputAccountNo == null) {
             return;
         }
         String accountNumber = inputAccountNo.isEmpty() ? suggestedNumber : inputAccountNo;
 
-        Double initialBalance = ui.readNonNegativeDouble("請輸入初始餘額");
+        Double initialBalance = ui.readNonNegativeDouble("Enter Initial Balance");
         if (initialBalance == null) {
             return;
         }
@@ -144,13 +141,13 @@ public class AdminMenu {
         try {
             Account newAccount;
             if ("1".equals(typeChoice)) {
-                Double interestRate = ui.readNonNegativeDouble("請輸入年利率 (例如 0.02 代表 2%)");
+                Double interestRate = ui.readNonNegativeDouble("Enter Annual Interest Rate (e.g. 0.02 for 2%)");
                 if (interestRate == null) {
                     return;
                 }
                 newAccount = new SavingsAccount(accountNumber, customerUserId, initialBalance, interestRate);
             } else {
-                Double overdraftLimit = ui.readNonNegativeDouble("請輸入透支額度 (例如 5000)");
+                Double overdraftLimit = ui.readNonNegativeDouble("Enter Overdraft Limit (e.g. 5000)");
                 if (overdraftLimit == null) {
                     return;
                 }
@@ -159,9 +156,9 @@ public class AdminMenu {
 
             Account created = adminService.openAccountForCustomer(admin, customerUserId, newAccount);
             ui.saveData();
-            System.out.println("開戶成功：" + created);
+            System.out.println("Account opened: " + created);
         } catch (BankException | IllegalArgumentException e) {
-            System.out.println("開戶失敗：" + e.getMessage());
+            System.out.println("Failed to open account: " + e.getMessage());
         }
     }
 
@@ -178,7 +175,7 @@ public class AdminMenu {
                         maxNumber = num;
                     }
                 } catch (NumberFormatException ignored) {
-                    // 非純數字流水號略過
+                    // Ignore non-numeric suffixes
                 }
             }
         }
@@ -186,8 +183,8 @@ public class AdminMenu {
     }
 
     private void handleFreezeAccount(Admin admin) {
-        System.out.println("\n--- 凍結帳戶 ---");
-        String accountNumber = ui.readNonEmptyLine("請輸入欲凍結的帳號 (輸入 0 取消): ");
+        System.out.println("\n--- Freeze Account ---");
+        String accountNumber = ui.readNonEmptyLine("Enter Account Number to freeze (0 to cancel): ");
         if (accountNumber == null || "0".equals(accountNumber)) {
             return;
         }
@@ -195,15 +192,15 @@ public class AdminMenu {
         try {
             adminService.freezeAccount(admin, accountNumber);
             ui.saveData();
-            System.out.println("帳戶 " + accountNumber + " 已成功凍結。");
+            System.out.println("Account " + accountNumber + " has been frozen.");
         } catch (BankException e) {
-            System.out.println("凍結失敗：" + e.getMessage());
+            System.out.println("Freeze failed: " + e.getMessage());
         }
     }
 
     private void handleUnfreezeAccount(Admin admin) {
-        System.out.println("\n--- 解凍帳戶 ---");
-        String accountNumber = ui.readNonEmptyLine("請輸入欲解凍的帳號 (輸入 0 取消): ");
+        System.out.println("\n--- Unfreeze Account ---");
+        String accountNumber = ui.readNonEmptyLine("Enter Account Number to unfreeze (0 to cancel): ");
         if (accountNumber == null || "0".equals(accountNumber)) {
             return;
         }
@@ -211,15 +208,15 @@ public class AdminMenu {
         try {
             adminService.unfreezeAccount(admin, accountNumber);
             ui.saveData();
-            System.out.println("帳戶 " + accountNumber + " 已成功解除凍結。");
+            System.out.println("Account " + accountNumber + " has been unfrozen.");
         } catch (BankException e) {
-            System.out.println("解凍失敗：" + e.getMessage());
+            System.out.println("Unfreeze failed: " + e.getMessage());
         }
     }
 
     private void handleUnlockUser(Admin admin) {
-        System.out.println("\n--- 解鎖使用者 ---");
-        String userId = ui.readNonEmptyLine("請輸入欲解鎖的使用者 ID (輸入 0 取消): ");
+        System.out.println("\n--- Unlock User ---");
+        String userId = ui.readNonEmptyLine("Enter User ID to unlock (0 to cancel): ");
         if (userId == null || "0".equals(userId)) {
             return;
         }
@@ -227,37 +224,37 @@ public class AdminMenu {
         try {
             adminService.unlockUser(admin, userId);
             ui.saveData();
-            System.out.println("使用者 " + userId + " 已成功解除鎖定。");
+            System.out.println("User " + userId + " has been unlocked.");
         } catch (BankException e) {
-            System.out.println("解鎖失敗：" + e.getMessage());
+            System.out.println("Unlock failed: " + e.getMessage());
         }
     }
 
     private void handleListUsers(Admin admin) {
         try {
             List<User> users = adminService.getAllUsers(admin);
-            System.out.println("\n--- 全系統使用者清單 (共 " + users.size() + " 筆) ---");
+            System.out.println("\n--- All Users (" + users.size() + ") ---");
             for (User u : users) {
                 System.out.println("  " + u);
             }
         } catch (BankException e) {
-            System.out.println("查詢失敗：" + e.getMessage());
+            System.out.println("Query failed: " + e.getMessage());
         }
     }
 
     private void handleListAccounts(Admin admin) {
         try {
             List<Account> accounts = adminService.getAllAccounts(admin);
-            System.out.println("\n--- 全系統帳戶清單 (共 " + accounts.size() + " 筆) ---");
+            System.out.println("\n--- All Accounts (" + accounts.size() + ") ---");
             if (accounts.isEmpty()) {
-                System.out.println("  目前尚無任何銀行帳戶。");
+                System.out.println("  No bank accounts found.");
                 return;
             }
             for (Account acc : accounts) {
                 System.out.println("  " + acc);
             }
         } catch (BankException e) {
-            System.out.println("查詢失敗：" + e.getMessage());
+            System.out.println("Query failed: " + e.getMessage());
         }
     }
 }

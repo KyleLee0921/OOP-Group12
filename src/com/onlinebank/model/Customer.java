@@ -29,7 +29,7 @@ public class Customer extends User {
      */
     public void addAccount(Account account) {
         if (account == null) {
-            throw new IllegalArgumentException("帳戶不可為 null");
+            throw new IllegalArgumentException("account cannot be null");
         }
         this.accounts.add(account);
     }

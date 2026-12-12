@@ -15,7 +15,7 @@ public class AuthService {
 
     public AuthService(BankData bankData) {
         if (bankData == null) {
-            throw new IllegalArgumentException("bankData 不可為 null");
+            throw new IllegalArgumentException("bankData cannot be null");
         }
         this.bankData = bankData;
     }
@@ -32,17 +32,17 @@ public class AuthService {
     public User login(String userId, String password)
             throws InvalidLoginException, AccountLockedException {
         if (userId == null || userId.trim().isEmpty() || password == null) {
-            throw new InvalidLoginException("使用者 ID 或密碼不可為空");
+            throw new InvalidLoginException("User ID and password cannot be empty");
         }
 
         User user = bankData.getUser(userId.trim());
         if (user == null) {
-            throw new InvalidLoginException("查無此使用者 ID: " + userId);
+            throw new InvalidLoginException("User ID not found: " + userId);
         }
 
         if (user.isLocked()) {
             throw new AccountLockedException(
-                    "使用者帳號 " + user.getUserId() + " 已被鎖定，只能由管理員（Admin）解除鎖定");
+                    "User account " + user.getUserId() + " is locked. Only an Admin can unlock it.");
         }
 
         if (user.verifyPassword(password)) {
@@ -53,11 +53,11 @@ public class AuthService {
         boolean nowLocked = user.recordFailedLogin();
         if (nowLocked) {
             throw new AccountLockedException(
-                    "密碼連續錯誤已達 " + User.MAX_FAILED_ATTEMPTS + " 次，帳號 " + user.getUserId()
-                            + " 已被鎖定，請聯繫管理員解鎖");
+                    "Too many failed attempts (" + User.MAX_FAILED_ATTEMPTS + "). Account " + user.getUserId()
+                            + " is now locked. Contact an Admin to unlock.");
         }
 
         int remaining = User.MAX_FAILED_ATTEMPTS - user.getFailedLoginAttempts();
-        throw new InvalidLoginException("密碼錯誤，剩餘嘗試次數: " + remaining);
+        throw new InvalidLoginException("Incorrect password. Remaining attempts: " + remaining);
     }
 }

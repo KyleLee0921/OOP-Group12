@@ -23,7 +23,6 @@ import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
-import java.awt.BorderLayout;
 import java.awt.CardLayout;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -36,8 +35,8 @@ import java.awt.event.WindowEvent;
 import java.io.IOException;
 
 /**
- * 線上銀行管理系統 Java Swing 主視窗。
- * 使用 CardLayout 切換登入畫面、客戶面板（CustomerPanel）與管理員面板（AdminPanel）。
+ * Main Java Swing window for the Online Bank Administration System.
+ * Uses CardLayout to switch between Login, CustomerPanel, and AdminPanel.
  */
 public class SwingUI extends JFrame {
     private static final long serialVersionUID = 1L;
@@ -71,9 +70,9 @@ public class SwingUI extends JFrame {
         this.storageService = storageService;
         this.dataFilePath = dataFilePath;
 
-        setTitle("線上銀行管理系統 (Online Bank Administration System)");
+        setTitle("Online Bank Administration System");
         setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
-        setSize(920, 620);
+        setSize(940, 640);
         setMinimumSize(new Dimension(780, 520));
         setLocationRelativeTo(null);
 
@@ -102,7 +101,7 @@ public class SwingUI extends JFrame {
     }
 
     public static Font uiFont(int style, int size) {
-        return new Font("Microsoft JhengHei UI", style, size);
+        return new Font("Segoe UI", style, size);
     }
 
     public void start() {
@@ -110,7 +109,7 @@ public class SwingUI extends JFrame {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
             SwingUtilities.updateComponentTreeUI(this);
         } catch (Exception ignored) {
-            // 若無法套用系統外觀則維持預設外觀
+            // Fall back to default LookAndFeel
         }
         SwingUtilities.invokeLater(() -> setVisible(true));
     }
@@ -138,7 +137,7 @@ public class SwingUI extends JFrame {
         gbc.gridwidth = 2;
         card.add(title, gbc);
 
-        JLabel subtitle = new JLabel("線上銀行管理系統 — 請登入", SwingConstants.CENTER);
+        JLabel subtitle = new JLabel("Online Bank Administration Portal — Sign In", SwingConstants.CENTER);
         subtitle.setFont(uiFont(Font.PLAIN, 13));
         subtitle.setForeground(Color.GRAY);
         gbc.gridy = 1;
@@ -147,7 +146,7 @@ public class SwingUI extends JFrame {
         gbc.gridwidth = 1;
         gbc.gridy = 2;
         gbc.gridx = 0;
-        JLabel idLabel = new JLabel("使用者 ID：");
+        JLabel idLabel = new JLabel("User ID:");
         idLabel.setFont(uiFont(Font.PLAIN, 14));
         card.add(idLabel, gbc);
 
@@ -158,7 +157,7 @@ public class SwingUI extends JFrame {
 
         gbc.gridy = 3;
         gbc.gridx = 0;
-        JLabel pwdLabel = new JLabel("密碼：");
+        JLabel pwdLabel = new JLabel("Password:");
         pwdLabel.setFont(uiFont(Font.PLAIN, 14));
         card.add(pwdLabel, gbc);
 
@@ -167,7 +166,7 @@ public class SwingUI extends JFrame {
         passwordField.setFont(uiFont(Font.PLAIN, 14));
         card.add(passwordField, gbc);
 
-        JButton loginBtn = new JButton("登入系統");
+        JButton loginBtn = new JButton("Sign In");
         loginBtn.setFont(uiFont(Font.BOLD, 14));
         loginBtn.setBackground(new Color(24, 64, 118));
         loginBtn.setForeground(Color.WHITE);
@@ -189,7 +188,7 @@ public class SwingUI extends JFrame {
         card.add(loginStatusLabel, gbc);
 
         JLabel hintLabel = new JLabel(
-                "<html><center>預設測試帳號 — 管理員: admin01 / admin123<br>客戶: cust01 / pass123　|　cust02 / pass456</center></html>",
+                "<html><center>Default Demo Accounts — Admin: admin01 / admin123<br>Customers: cust01 / pass123 &nbsp;|&nbsp; cust02 / pass456</center></html>",
                 SwingConstants.CENTER
         );
         hintLabel.setFont(uiFont(Font.PLAIN, 11));
@@ -218,7 +217,7 @@ public class SwingUI extends JFrame {
                 adminPanel.setAdmin((Admin) loggedIn);
                 cardLayout.show(cardContainer, CARD_ADMIN);
             } else {
-                JOptionPane.showMessageDialog(this, "不支援的使用者角色。", "錯誤", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(this, "Unsupported user role.", "Error", JOptionPane.ERROR_MESSAGE);
             }
         } catch (InvalidLoginException | AccountLockedException ex) {
             saveData();
@@ -238,8 +237,8 @@ public class SwingUI extends JFrame {
         try {
             storageService.save(bankData, dataFilePath);
         } catch (IOException ex) {
-            JOptionPane.showMessageDialog(this, "警告：資料存檔失敗（" + ex.getMessage() + "）",
-                    "存檔警告", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Warning: Failed to save data (" + ex.getMessage() + ")",
+                    "Save Warning", JOptionPane.WARNING_MESSAGE);
         }
     }
 }

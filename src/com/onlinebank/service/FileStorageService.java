@@ -34,7 +34,7 @@ public class FileStorageService implements StorageService {
     public void save(BankData data, String filePath) throws IOException {
         // 1. 防呆檢查：如果傳進來的資料是空的，直接丟出錯誤
         if (data == null) {
-            throw new IllegalArgumentException("要儲存的資料 (BankData) 不可為 null");
+            throw new IllegalArgumentException("BankData to save cannot be null");
         }
 
         // 2. 決定實際要存檔的路徑（如果呼叫者傳 null 或空字串，就用預設檔名）
@@ -106,7 +106,7 @@ public class FileStorageService implements StorageService {
             if (obj instanceof BankData) {
                 return (BankData) obj; // 強制轉型成 BankData 並回傳
             } else {
-                throw new IOException("檔案格式錯誤：內容不是有效的 BankData");
+                throw new IOException("Invalid file format: content is not a valid BankData object");
             }
         }
     }

@@ -24,13 +24,13 @@ public abstract class Account implements Serializable {
 
     public Account(String accountNumber, String ownerUserId, double initialBalance) {
         if (accountNumber == null || accountNumber.trim().isEmpty()) {
-            throw new IllegalArgumentException("accountNumber 不可為空");
+            throw new IllegalArgumentException("accountNumber cannot be empty");
         }
         if (ownerUserId == null || ownerUserId.trim().isEmpty()) {
-            throw new IllegalArgumentException("ownerUserId 不可為空");
+            throw new IllegalArgumentException("ownerUserId cannot be empty");
         }
         if (!Double.isFinite(initialBalance) || initialBalance < 0) {
-            throw new IllegalArgumentException("初始餘額不可為負數");
+            throw new IllegalArgumentException("Initial balance must be finite and non-negative");
         }
         this.accountNumber = accountNumber.trim();
         this.ownerUserId = ownerUserId.trim();
@@ -62,7 +62,7 @@ public abstract class Account implements Serializable {
         validateActive();
         validatePositiveAmount(amount);
         if (!Double.isFinite(balance + amount)) {
-            throw new InvalidAmountException("餘額超出可處理範圍（溢位）");
+            throw new InvalidAmountException("Balance overflow");
         }
         adjustBalance(amount);
         addTransaction(new Transaction(
@@ -71,7 +71,7 @@ public abstract class Account implements Serializable {
                 null,
                 this.accountNumber,
                 this.balance,
-                "帳戶存款"
+                "Account deposit"
         ));
     }
 
@@ -87,7 +87,7 @@ public abstract class Account implements Serializable {
      */
     protected void validateActive() throws AccountFrozenException {
         if (this.frozen) {
-            throw new AccountFrozenException("帳戶 " + accountNumber + " 已被凍結，無法進行交易");
+            throw new AccountFrozenException("Account " + accountNumber + " is frozen and cannot perform transactions");
         }
     }
 
@@ -96,7 +96,7 @@ public abstract class Account implements Serializable {
      */
     protected void validatePositiveAmount(double amount) throws InvalidAmountException {
         if (!Double.isFinite(amount) || amount <= 0) {
-            throw new InvalidAmountException("交易金額必須大於 0，收到: " + amount);
+            throw new InvalidAmountException("Amount must be greater than 0, received: " + amount);
         }
     }
 
@@ -107,7 +107,7 @@ public abstract class Account implements Serializable {
     public final void transferTo(Account target, double amount)
             throws com.onlinebank.exception.BankException {
         if (target == null || accountNumber.equals(target.accountNumber)) {
-            throw new com.onlinebank.exception.BankException("轉帳對象無效（不可為空或轉給自己）");
+            throw new com.onlinebank.exception.BankException("Invalid transfer destination");
         }
         validateActive();
         target.validateActive();
@@ -115,15 +115,15 @@ public abstract class Account implements Serializable {
         double sourceAfter = balance - amount;
         double targetAfter = target.balance + amount;
         if (sourceAfter < minimumBalance()) {
-            throw new InsufficientBalanceException("可用餘額不足");
+            throw new InsufficientBalanceException("Insufficient available funds");
         }
         if (!Double.isFinite(sourceAfter) || !Double.isFinite(targetAfter)) {
-            throw new InvalidAmountException("餘額超出可處理範圍（溢位）");
+            throw new InvalidAmountException("Balance overflow");
         }
         Transaction outgoing = new Transaction(TransactionType.TRANSFER_OUT, amount,
-                accountNumber, target.accountNumber, sourceAfter, "轉出");
+                accountNumber, target.accountNumber, sourceAfter, "Transfer out");
         Transaction incoming = new Transaction(TransactionType.TRANSFER_IN, amount,
-                accountNumber, target.accountNumber, targetAfter, "轉入");
+                accountNumber, target.accountNumber, targetAfter, "Transfer in");
         balance = sourceAfter;
         target.balance = targetAfter;
         transactions.add(outgoing);
@@ -162,7 +162,7 @@ public abstract class Account implements Serializable {
 
     @Override
     public String toString() {
-        return String.format("[%s] 帳號=%s, 戶主=%s, 餘額=%.2f, 狀態=%s",
+        return String.format("[%s] Account=%s, Owner=%s, Balance=%.2f, Status=%s",
                 getAccountType(), accountNumber, ownerUserId, balance, frozen ? "FROZEN" : "ACTIVE");
     }
 }

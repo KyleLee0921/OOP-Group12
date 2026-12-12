@@ -71,7 +71,7 @@ public class Transaction implements Serializable {
 
     @Override
     public String toString() {
-        return String.format("[%s] %s | %-12s | 金額: %.2f | 交易後餘額: %.2f | %s",
+        return String.format("[%s] %s | %-12s | Amount: %.2f | Balance After: %.2f | %s",
                 transactionId,
                 timestamp.format(FORMATTER),
                 type,

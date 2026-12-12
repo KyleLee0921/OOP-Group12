@@ -35,8 +35,9 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * 客戶端 Swing 圖形介面面板。
- * 提供帳戶總覽、存款、提款、轉帳、試算利息、交易明細篩選查詢與修改密碼功能。
+ * Customer dashboard panel in Swing UI.
+ * Supports account overview, deposit, withdrawal, transfer, interest calculation,
+ * transaction history filtering, and password changes.
  */
 public class CustomerPanel extends JPanel {
     private static final long serialVersionUID = 1L;
@@ -66,19 +67,19 @@ public class CustomerPanel extends JPanel {
         setLayout(new BorderLayout(10, 10));
         setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
 
-        // 1. 頂部標題與登出列
+        // 1. Top bar
         JPanel topBar = new JPanel(new BorderLayout());
         topBar.setBackground(new Color(24, 64, 118));
         topBar.setBorder(BorderFactory.createEmptyBorder(10, 14, 10, 14));
 
-        welcomeLabel = new JLabel("歡迎使用線上銀行");
+        welcomeLabel = new JLabel("Welcome to Online Bank");
         welcomeLabel.setForeground(Color.WHITE);
         welcomeLabel.setFont(SwingUI.uiFont(Font.BOLD, 16));
 
         JPanel topActions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         topActions.setOpaque(false);
-        JButton changePwdBtn = new JButton("修改密碼");
-        JButton logoutBtn = new JButton("登出");
+        JButton changePwdBtn = new JButton("Change Password");
+        JButton logoutBtn = new JButton("Logout");
         changePwdBtn.setFont(SwingUI.uiFont(Font.PLAIN, 13));
         logoutBtn.setFont(SwingUI.uiFont(Font.PLAIN, 13));
         changePwdBtn.addActionListener(e -> handleChangePassword());
@@ -90,8 +91,8 @@ public class CustomerPanel extends JPanel {
         topBar.add(topActions, BorderLayout.EAST);
         add(topBar, BorderLayout.NORTH);
 
-        // 2. 上半部：名下帳戶清單 + 操作按鈕
-        String[] accountCols = {"銀行帳號", "帳戶類型", "目前餘額", "利率 / 透支額度", "狀態"};
+        // 2. Upper section: Account table + action buttons
+        String[] accountCols = {"Account No.", "Type", "Balance", "Rate / Overdraft Limit", "Status"};
         accountTableModel = new DefaultTableModel(accountCols, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -110,11 +111,11 @@ public class CustomerPanel extends JPanel {
         });
 
         JPanel accountActionPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
-        JButton depositBtn = new JButton("存款");
-        JButton withdrawBtn = new JButton("提款");
-        JButton transferBtn = new JButton("轉帳");
-        JButton interestBtn = new JButton("試算利息");
-        JButton refreshBtn = new JButton("重新整理");
+        JButton depositBtn = new JButton("Deposit");
+        JButton withdrawBtn = new JButton("Withdraw");
+        JButton transferBtn = new JButton("Transfer");
+        JButton interestBtn = new JButton("Calculate Interest");
+        JButton refreshBtn = new JButton("Refresh");
 
         for (JButton btn : new JButton[]{depositBtn, withdrawBtn, transferBtn, interestBtn, refreshBtn}) {
             btn.setFont(SwingUI.uiFont(Font.PLAIN, 13));
@@ -128,14 +129,14 @@ public class CustomerPanel extends JPanel {
         refreshBtn.addActionListener(e -> refreshAll());
 
         JPanel upperPanel = new JPanel(new BorderLayout(6, 6));
-        JLabel accTitle = new JLabel("我的銀行帳戶（請點選任一帳戶進行操作或查看明細）");
+        JLabel accTitle = new JLabel("My Bank Accounts (Select an account to operate or view transactions)");
         accTitle.setFont(SwingUI.uiFont(Font.BOLD, 14));
         upperPanel.add(accTitle, BorderLayout.NORTH);
         upperPanel.add(new JScrollPane(accountTable), BorderLayout.CENTER);
         upperPanel.add(accountActionPanel, BorderLayout.SOUTH);
 
-        // 3. 下半部：交易明細表格 + 類型篩選
-        String[] txCols = {"交易編號", "時間", "類型", "金額", "交易後餘額", "來源 / 目標", "備註"};
+        // 3. Lower section: Transaction history table + filter
+        String[] txCols = {"Transaction ID", "Timestamp", "Type", "Amount", "Balance After", "Counterparty", "Description"};
         txTableModel = new DefaultTableModel(txCols, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
@@ -148,14 +149,14 @@ public class CustomerPanel extends JPanel {
         txTable.getTableHeader().setFont(SwingUI.uiFont(Font.BOLD, 12));
 
         JPanel txHeaderPanel = new JPanel(new BorderLayout());
-        txHeaderLabel = new JLabel("交易明細（請先選擇上方帳戶）");
+        txHeaderLabel = new JLabel("Transaction History (Select an account above)");
         txHeaderLabel.setFont(SwingUI.uiFont(Font.BOLD, 14));
 
         JPanel filterPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
-        JLabel filterLbl = new JLabel("篩選類型:");
+        JLabel filterLbl = new JLabel("Filter by Type:");
         filterLbl.setFont(SwingUI.uiFont(Font.PLAIN, 13));
         txFilterCombo = new JComboBox<>(new String[]{
-                "全部", "DEPOSIT", "WITHDRAWAL", "TRANSFER_OUT", "TRANSFER_IN", "INTEREST"
+                "ALL", "DEPOSIT", "WITHDRAWAL", "TRANSFER_OUT", "TRANSFER_IN", "INTEREST"
         });
         txFilterCombo.setFont(SwingUI.uiFont(Font.PLAIN, 13));
         txFilterCombo.addActionListener(e -> refreshTransactions());
@@ -177,7 +178,7 @@ public class CustomerPanel extends JPanel {
 
     public void setCustomer(Customer customer) {
         this.currentCustomer = customer;
-        welcomeLabel.setText(String.format("客戶系統 — %s (%s)", customer.getName(), customer.getUserId()));
+        welcomeLabel.setText(String.format("Customer Portal — %s (%s)", customer.getName(), customer.getUserId()));
         refreshAll();
     }
 
@@ -194,16 +195,16 @@ public class CustomerPanel extends JPanel {
             Account acc = accounts.get(i);
             String extraInfo = "-";
             if (acc instanceof SavingsAccount) {
-                extraInfo = String.format("年利率 %.2f%%", ((SavingsAccount) acc).getInterestRate() * 100);
+                extraInfo = String.format("Interest Rate %.2f%%", ((SavingsAccount) acc).getInterestRate() * 100);
             } else if (acc instanceof CheckingAccount) {
-                extraInfo = String.format("透支額度 %.2f", ((CheckingAccount) acc).getOverdraftLimit());
+                extraInfo = String.format("Overdraft Limit %.2f", ((CheckingAccount) acc).getOverdraftLimit());
             }
             accountTableModel.addRow(new Object[]{
                     acc.getAccountNumber(),
                     acc.getAccountType(),
                     String.format("%.2f", acc.getBalance()),
                     extraInfo,
-                    acc.isFrozen() ? "已凍結 (FROZEN)" : "正常 (ACTIVE)"
+                    acc.isFrozen() ? "FROZEN" : "ACTIVE"
             });
             if (acc.getAccountNumber().equals(selectedAccNo)) {
                 rowToSelect = i;
@@ -222,14 +223,14 @@ public class CustomerPanel extends JPanel {
         txTableModel.setRowCount(0);
         Account selected = getSelectedOwnedAccount();
         if (selected == null) {
-            txHeaderLabel.setText("交易明細（請先選擇上方帳戶）");
+            txHeaderLabel.setText("Transaction History (Select an account above)");
             return;
         }
 
-        txHeaderLabel.setText("交易明細 — 帳號 " + selected.getAccountNumber());
+        txHeaderLabel.setText("Transaction History — Account " + selected.getAccountNumber());
         String filter = (String) txFilterCombo.getSelectedItem();
         List<Transaction> list;
-        if (filter == null || "全部".equals(filter)) {
+        if (filter == null || "ALL".equals(filter)) {
             list = historyService.getAll(selected);
         } else {
             list = historyService.filterByType(selected, TransactionType.valueOf(filter));
@@ -240,9 +241,9 @@ public class CustomerPanel extends JPanel {
             if (tx.getSourceAccountNumber() != null && tx.getTargetAccountNumber() != null) {
                 related = tx.getSourceAccountNumber() + " -> " + tx.getTargetAccountNumber();
             } else if (tx.getTargetAccountNumber() != null) {
-                related = "轉入 " + tx.getTargetAccountNumber();
+                related = "To " + tx.getTargetAccountNumber();
             } else if (tx.getSourceAccountNumber() != null) {
-                related = "來自 " + tx.getSourceAccountNumber();
+                related = "From " + tx.getSourceAccountNumber();
             }
             txTableModel.addRow(new Object[]{
                     tx.getTransactionId(),
@@ -265,7 +266,7 @@ public class CustomerPanel extends JPanel {
     }
 
     /**
-     * 安全檢查：只允許操作當前登入客戶名下的帳戶。
+     * Ownership check: only allows operating on accounts belonging to the logged-in customer.
      */
     private Account getSelectedOwnedAccount() {
         if (currentCustomer == null) {
@@ -282,7 +283,8 @@ public class CustomerPanel extends JPanel {
     private Account requireSelectedAccountWithPrompt() {
         Account acc = getSelectedOwnedAccount();
         if (acc == null) {
-            JOptionPane.showMessageDialog(this, "請先在上方表格點選一個您的銀行帳戶。", "提示", JOptionPane.INFORMATION_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Please select one of your bank accounts from the table above.",
+                    "Notice", JOptionPane.INFORMATION_MESSAGE);
         }
         return acc;
     }
@@ -295,7 +297,8 @@ public class CustomerPanel extends JPanel {
         try {
             return Double.parseDouble(input.trim());
         } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "請輸入有效的數字金額！", "輸入錯誤", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Please enter a valid numeric amount.",
+                    "Input Error", JOptionPane.WARNING_MESSAGE);
             return null;
         }
     }
@@ -305,7 +308,7 @@ public class CustomerPanel extends JPanel {
         if (acc == null) {
             return;
         }
-        Double amount = promptPositiveAmount("存款", "帳號：" + acc.getAccountNumber() + "\n請輸入存款金額：");
+        Double amount = promptPositiveAmount("Deposit", "Account: " + acc.getAccountNumber() + "\nEnter deposit amount:");
         if (amount == null) {
             return;
         }
@@ -314,10 +317,10 @@ public class CustomerPanel extends JPanel {
             parentUI.saveData();
             refreshAll();
             JOptionPane.showMessageDialog(this,
-                    String.format("存款成功！目前餘額：%.2f", acc.getBalance()),
-                    "成功", JOptionPane.INFORMATION_MESSAGE);
+                    String.format("Deposit successful! Current balance: %.2f", acc.getBalance()),
+                    "Success", JOptionPane.INFORMATION_MESSAGE);
         } catch (BankException ex) {
-            JOptionPane.showMessageDialog(this, "存款失敗：" + ex.getMessage(), "錯誤", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Deposit failed: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -326,7 +329,7 @@ public class CustomerPanel extends JPanel {
         if (acc == null) {
             return;
         }
-        Double amount = promptPositiveAmount("提款", "帳號：" + acc.getAccountNumber() + "\n請輸入提款金額：");
+        Double amount = promptPositiveAmount("Withdraw", "Account: " + acc.getAccountNumber() + "\nEnter withdrawal amount:");
         if (amount == null) {
             return;
         }
@@ -335,10 +338,10 @@ public class CustomerPanel extends JPanel {
             parentUI.saveData();
             refreshAll();
             JOptionPane.showMessageDialog(this,
-                    String.format("提款成功！目前餘額：%.2f", acc.getBalance()),
-                    "成功", JOptionPane.INFORMATION_MESSAGE);
+                    String.format("Withdrawal successful! Current balance: %.2f", acc.getBalance()),
+                    "Success", JOptionPane.INFORMATION_MESSAGE);
         } catch (BankException ex) {
-            JOptionPane.showMessageDialog(this, "提款失敗：" + ex.getMessage(), "錯誤", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Withdrawal failed: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -351,28 +354,30 @@ public class CustomerPanel extends JPanel {
         JTextField targetField = new JTextField(15);
         JTextField amountField = new JTextField(15);
         JPanel form = new JPanel(new GridLayout(3, 2, 8, 8));
-        form.add(new JLabel("轉出帳號（您的帳戶）："));
+        form.add(new JLabel("From Account (Yours):"));
         form.add(new JLabel(source.getAccountNumber()));
-        form.add(new JLabel("轉入目標帳號："));
+        form.add(new JLabel("To Account Number:"));
         form.add(targetField);
-        form.add(new JLabel("轉帳金額："));
+        form.add(new JLabel("Transfer Amount:"));
         form.add(amountField);
 
-        int res = JOptionPane.showConfirmDialog(this, form, "跨帳戶轉帳", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        int res = JOptionPane.showConfirmDialog(this, form, "Fund Transfer", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (res != JOptionPane.OK_OPTION) {
             return;
         }
 
         String targetAccNo = targetField.getText().trim();
         if (targetAccNo.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "目標帳號不可為空！", "輸入錯誤", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Target account number cannot be empty.",
+                    "Input Error", JOptionPane.WARNING_MESSAGE);
             return;
         }
         double amount;
         try {
             amount = Double.parseDouble(amountField.getText().trim());
         } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "請輸入有效的數字金額！", "輸入錯誤", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Please enter a valid numeric amount.",
+                    "Input Error", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -381,11 +386,11 @@ public class CustomerPanel extends JPanel {
             parentUI.saveData();
             refreshAll();
             JOptionPane.showMessageDialog(this,
-                    String.format("轉帳成功！已轉出 %.2f 至 %s，目前餘額：%.2f",
+                    String.format("Transfer successful! Sent %.2f to %s. Current balance: %.2f",
                             amount, targetAccNo, source.getBalance()),
-                    "成功", JOptionPane.INFORMATION_MESSAGE);
+                    "Success", JOptionPane.INFORMATION_MESSAGE);
         } catch (BankException ex) {
-            JOptionPane.showMessageDialog(this, "轉帳失敗：" + ex.getMessage(), "錯誤", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Transfer failed: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -396,9 +401,9 @@ public class CustomerPanel extends JPanel {
         }
         double interest = acc.calculateInterest();
         JOptionPane.showMessageDialog(this,
-                String.format("帳號：%s（%s）\n預估年利息：%.2f",
+                String.format("Account: %s (%s)\nEstimated Annual Interest: %.2f",
                         acc.getAccountNumber(), acc.getAccountType(), interest),
-                "利息試算（多型示範）", JOptionPane.INFORMATION_MESSAGE);
+                "Interest Calculation (Polymorphism)", JOptionPane.INFORMATION_MESSAGE);
     }
 
     private void handleChangePassword() {
@@ -409,13 +414,13 @@ public class CustomerPanel extends JPanel {
         JPasswordField newPwd = new JPasswordField(14);
         JPanel form = new JPanel();
         form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
-        form.add(new JLabel("請輸入舊密碼："));
+        form.add(new JLabel("Current Password:"));
         form.add(oldPwd);
         form.add(Box.createVerticalStrut(6));
-        form.add(new JLabel("請輸入新密碼："));
+        form.add(new JLabel("New Password:"));
         form.add(newPwd);
 
-        int res = JOptionPane.showConfirmDialog(this, form, "修改密碼", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        int res = JOptionPane.showConfirmDialog(this, form, "Change Password", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
         if (res != JOptionPane.OK_OPTION) {
             return;
         }
@@ -423,15 +428,15 @@ public class CustomerPanel extends JPanel {
         String newStr = new String(newPwd.getPassword());
 
         if (!currentCustomer.verifyPassword(oldStr)) {
-            JOptionPane.showMessageDialog(this, "舊密碼不正確！", "錯誤", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Current password is incorrect.", "Error", JOptionPane.ERROR_MESSAGE);
             return;
         }
         if (newStr.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "新密碼不可為空！", "錯誤", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(this, "New password cannot be empty.", "Warning", JOptionPane.WARNING_MESSAGE);
             return;
         }
         currentCustomer.changePassword(newStr);
         parentUI.saveData();
-        JOptionPane.showMessageDialog(this, "密碼修改成功！", "成功", JOptionPane.INFORMATION_MESSAGE);
+        JOptionPane.showMessageDialog(this, "Password changed successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
     }
 }

@@ -17,8 +17,8 @@ import java.util.NoSuchElementException;
 import java.util.Scanner;
 
 /**
- * 終端機互動介面（開發 C 負責）。
- * 統一管理 Scanner 輸入、輸入防呆、登入畫面、角色選單切換與自動存檔。
+ * CLI Console Interface for the Online Bank Administration System.
+ * Manages Scanner input, validation, login flow, role menus, and auto-saving.
  */
 public class ConsoleUI {
     private final BankData bankData;
@@ -53,77 +53,69 @@ public class ConsoleUI {
     }
 
     /**
-     * 啟動 CLI 主迴圈：登入 -> 依角色進入對應選單 -> 登出後回到登入畫面或離開系統。
+     * Starts the CLI main loop.
      */
     public void start() {
         System.out.println("==========================================");
-        System.out.println("     歡迎使用網路銀行管理系統 (Online Bank)   ");
+        System.out.println("   Welcome to Online Bank Admin System    ");
         System.out.println("==========================================");
 
         boolean running = true;
         while (running) {
-            System.out.println("\n--- 主畫面 ---");
-            System.out.println("1. 登入系統");
-            System.out.println("0. 離開系統");
-            String choice = readLine("請選擇功能: ");
+            System.out.println("\n--- Main Menu ---");
+            System.out.println("1. Sign In");
+            System.out.println("0. Exit");
+            String choice = readLine("Select an option: ");
 
             if (choice == null || "0".equals(choice)) {
                 saveData();
-                System.out.println("感謝使用網路銀行管理系統，再見！");
+                System.out.println("Thank you for using Online Bank System. Goodbye!");
                 running = false;
             } else if ("1".equals(choice)) {
                 handleLogin();
             } else {
-                System.out.println("無效的選項，請輸入 1 或 0。");
+                System.out.println("Invalid option. Please enter 1 or 0.");
             }
         }
     }
 
     private void handleLogin() {
-        System.out.println("\n--- 使用者登入 ---");
-        String userId = readNonEmptyLine("請輸入使用者 ID (輸入 0 返回): ");
+        System.out.println("\n--- User Login ---");
+        String userId = readNonEmptyLine("Enter User ID (0 to cancel): ");
         if (userId == null || "0".equals(userId)) {
             return;
         }
-        String password = readNonEmptyLine("請輸入密碼: ");
+        String password = readNonEmptyLine("Enter Password: ");
         if (password == null) {
             return;
         }
 
         try {
             User loggedInUser = authService.login(userId, password);
-            // 登入成功會重設失敗次數，先儲存狀態
             saveData();
-            System.out.println("\n登入成功！歡迎，" + loggedInUser.getName() + " (" + loggedInUser.getRole() + ")");
+            System.out.println("\nLogin successful! Welcome, " + loggedInUser.getName() + " (" + loggedInUser.getRole() + ")");
 
             if (loggedInUser instanceof Customer) {
                 customerMenu.show((Customer) loggedInUser);
             } else if (loggedInUser instanceof Admin) {
                 adminMenu.show((Admin) loggedInUser);
             } else {
-                System.out.println("不支援的使用者角色，已自動登出。");
+                System.out.println("Unsupported user role. Logged out.");
             }
         } catch (InvalidLoginException | AccountLockedException e) {
-            // 登入失敗會累計失敗次數或鎖定帳號，需即時寫入檔案保留狀態
             saveData();
-            System.out.println("登入失敗：" + e.getMessage());
+            System.out.println("Login failed: " + e.getMessage());
         }
     }
 
-    /**
-     * 將目前系統資料寫入檔案；若存檔失敗僅顯示錯誤訊息，不讓程式閃退。
-     */
     void saveData() {
         try {
             storageService.save(bankData, dataFilePath);
         } catch (IOException e) {
-            System.out.println("警告：系統資料存檔失敗（" + e.getMessage() + "）");
+            System.out.println("Warning: Failed to save system data (" + e.getMessage() + ")");
         }
     }
 
-    /**
-     * 讀取單行輸入並去除前後空白；若輸入串流結束則回傳 null。
-     */
     String readLine(String prompt) {
         System.out.print(prompt);
         try {
@@ -136,9 +128,6 @@ public class ConsoleUI {
         }
     }
 
-    /**
-     * 讀取不可為空白的字串，允許輸入 0 取消（由呼叫端決定是否支援）。
-     */
     String readNonEmptyLine(String prompt) {
         while (true) {
             String input = readLine(prompt);
@@ -148,84 +137,75 @@ public class ConsoleUI {
             if (!input.isEmpty()) {
                 return input;
             }
-            System.out.println("輸入不可為空白，請重新輸入。");
+            System.out.println("Input cannot be empty. Please try again.");
         }
     }
 
-    /**
-     * 讀取正數金額（> 0），捕捉非數字與空白輸入，回傳 null 代表使用者取消或串流結束。
-     */
     Double readPositiveAmount(String prompt) {
         while (true) {
-            String input = readLine(prompt + " (輸入 0 取消): ");
+            String input = readLine(prompt + " (0 to cancel): ");
             if (input == null || "0".equals(input)) {
                 return null;
             }
             if (input.isEmpty()) {
-                System.out.println("金額不可為空白，請重新輸入。");
+                System.out.println("Amount cannot be empty. Please try again.");
                 continue;
             }
             try {
                 double value = Double.parseDouble(input);
                 if (!Double.isFinite(value) || value <= 0) {
-                    System.out.println("金額必須為大於 0 的有效數字，請重新輸入。");
+                    System.out.println("Amount must be a finite number greater than 0.");
                     continue;
                 }
                 return value;
             } catch (NumberFormatException e) {
-                System.out.println("輸入格式錯誤：請輸入有效數字（不可包含英文字母或符號）。");
+                System.out.println("Invalid format: please enter a valid numeric value.");
             }
         }
     }
 
-    /**
-     * 讀取非負數值（>= 0），適用於初始餘額、年利率與透支額度。
-     */
     Double readNonNegativeDouble(String prompt) {
         while (true) {
-            String input = readLine(prompt + " (輸入 cancel 取消): ");
+            String input = readLine(prompt + " (enter 'cancel' to abort): ");
             if (input == null || "cancel".equalsIgnoreCase(input)) {
                 return null;
             }
             if (input.isEmpty()) {
-                System.out.println("數值不可為空白，請重新輸入。");
+                System.out.println("Value cannot be empty. Please try again.");
                 continue;
             }
             try {
                 double value = Double.parseDouble(input);
                 if (!Double.isFinite(value) || value < 0) {
-                    System.out.println("數值必須為大於或等於 0 的有效數字，請重新輸入。");
+                    System.out.println("Value must be a finite number >= 0.");
                     continue;
                 }
                 return value;
             } catch (NumberFormatException e) {
-                System.out.println("輸入格式錯誤：請輸入有效數字。");
+                System.out.println("Invalid format: please enter a valid number.");
             }
         }
     }
 
-    /**
-     * 讀取正整數（> 0），回傳 null 代表取消或串流結束。
-     */
     Integer readPositiveInt(String prompt) {
         while (true) {
-            String input = readLine(prompt + " (輸入 0 取消): ");
+            String input = readLine(prompt + " (0 to cancel): ");
             if (input == null || "0".equals(input)) {
                 return null;
             }
             if (input.isEmpty()) {
-                System.out.println("輸入不可為空白，請重新輸入。");
+                System.out.println("Input cannot be empty. Please try again.");
                 continue;
             }
             try {
                 int value = Integer.parseInt(input);
                 if (value <= 0) {
-                    System.out.println("請輸入大於 0 的整數。");
+                    System.out.println("Please enter an integer greater than 0.");
                     continue;
                 }
                 return value;
             } catch (NumberFormatException e) {
-                System.out.println("輸入格式錯誤：請輸入正整數。");
+                System.out.println("Invalid format: please enter a positive integer.");
             }
         }
     }

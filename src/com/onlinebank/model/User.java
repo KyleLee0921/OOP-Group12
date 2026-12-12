@@ -18,13 +18,13 @@ public abstract class User implements Serializable {
 
     public User(String userId, String name, String password) {
         if (userId == null || userId.trim().isEmpty()) {
-            throw new IllegalArgumentException("userId 不可為空");
+            throw new IllegalArgumentException("userId cannot be empty");
         }
         if (name == null || name.trim().isEmpty()) {
-            throw new IllegalArgumentException("name 不可為空");
+            throw new IllegalArgumentException("name cannot be empty");
         }
         if (password == null || password.isEmpty()) {
-            throw new IllegalArgumentException("password 不可為空");
+            throw new IllegalArgumentException("password cannot be empty");
         }
         this.userId = userId.trim();
         this.name = name.trim();
@@ -61,7 +61,7 @@ public abstract class User implements Serializable {
 
     public void changePassword(String newPassword) {
         if (newPassword == null || newPassword.isEmpty()) {
-            throw new IllegalArgumentException("新密碼不可為空");
+            throw new IllegalArgumentException("New password cannot be empty");
         }
         this.password = newPassword;
     }

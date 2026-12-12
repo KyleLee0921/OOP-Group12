@@ -67,7 +67,7 @@ public class Main {
             try {
                 return storageService.load(filePath);
             } catch (IOException | ClassNotFoundException e) {
-                System.err.println("警告：讀取存檔 " + filePath + " 失敗（" + e.getMessage() + "），改用預設資料啟動。");
+                System.err.println("Warning: Failed to load data file " + filePath + " (" + e.getMessage() + "). Using default data.");
             }
         }
 
@@ -76,7 +76,7 @@ public class Main {
             try {
                 storageService.save(defaultData, filePath);
             } catch (IOException e) {
-                System.err.println("警告：建立初始存檔失敗（" + e.getMessage() + "）。");
+                System.err.println("Warning: Failed to save initial data file (" + e.getMessage() + ").");
             }
         }
         return defaultData;
@@ -84,9 +84,9 @@ public class Main {
 
     private static BankData createDefaultBankData() {
         BankData bankData = new BankData();
-        Admin defaultAdmin = new Admin("admin01", "王管理員", "admin123", "EMP-001");
-        Customer cust1 = new Customer("cust01", "林小明", "pass123");
-        Customer cust2 = new Customer("cust02", "陳小華", "pass456");
+        Admin defaultAdmin = new Admin("admin01", "Admin Wang", "admin123", "EMP-001");
+        Customer cust1 = new Customer("cust01", "Ming Lin", "pass123");
+        Customer cust2 = new Customer("cust02", "Hua Chen", "pass456");
 
         bankData.addUser(defaultAdmin);
         bankData.addUser(cust1);
@@ -102,7 +102,7 @@ public class Main {
             adminService.openAccountForCustomer(defaultAdmin, "cust01", acc2);
             adminService.openAccountForCustomer(defaultAdmin, "cust02", acc3);
         } catch (BankException e) {
-            throw new IllegalStateException("初始化預設帳戶失敗: " + e.getMessage(), e);
+            throw new IllegalStateException("Failed to initialize default accounts: " + e.getMessage(), e);
         }
 
         return bankData;

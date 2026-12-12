@@ -22,7 +22,7 @@ public class AdminService {
 
     public AdminService(BankData bankData) {
         if (bankData == null) {
-            throw new IllegalArgumentException("bankData 不可為 null");
+            throw new IllegalArgumentException("bankData cannot be null");
         }
         this.bankData = bankData;
     }
@@ -32,7 +32,7 @@ public class AdminService {
      */
     private void requireAdmin(User operator) throws UnauthorizedException {
         if (!(operator instanceof Admin)) {
-            throw new UnauthorizedException("權限不足：此操作僅限銀行管理員（Admin）執行");
+            throw new UnauthorizedException("Unauthorized: Only an Admin can perform this action");
         }
     }
 
@@ -43,7 +43,7 @@ public class AdminService {
             throws BankException {
         requireAdmin(operator);
         if (bankData.hasUser(userId)) {
-            throw new BankException("使用者 ID 已存在: " + userId);
+            throw new BankException("User ID already exists: " + userId);
         }
         Customer customer = new Customer(userId, name, password);
         bankData.addUser(customer);
@@ -58,22 +58,22 @@ public class AdminService {
             throws BankException {
         requireAdmin(operator);
         if (newAccount == null) {
-            throw new BankException("欲開立的帳戶物件不可為 null");
+            throw new BankException("New account object cannot be null");
         }
 
         User targetUser = bankData.getUser(customerUserId);
         if (targetUser == null) {
-            throw new AccountNotFoundException("查無客戶 ID: " + customerUserId);
+            throw new AccountNotFoundException("Customer ID not found: " + customerUserId);
         }
         if (!(targetUser instanceof Customer)) {
-            throw new BankException("目標使用者 " + customerUserId + " 不是一般客戶，無法開立銀行帳戶");
+            throw new BankException("Target user " + customerUserId + " is not a Customer and cannot open bank accounts");
         }
         if (!newAccount.getOwnerUserId().equals(customerUserId)) {
-            throw new BankException("帳戶戶主 ID（" + newAccount.getOwnerUserId()
-                    + "）與目標客戶 ID（" + customerUserId + "）不一致");
+            throw new BankException("Account owner ID (" + newAccount.getOwnerUserId()
+                    + ") does not match target Customer ID (" + customerUserId + ")");
         }
         if (bankData.hasAccount(newAccount.getAccountNumber())) {
-            throw new BankException("銀行帳號已存在: " + newAccount.getAccountNumber());
+            throw new BankException("Account number already exists: " + newAccount.getAccountNumber());
         }
 
         Customer customer = (Customer) targetUser;
@@ -110,7 +110,7 @@ public class AdminService {
         requireAdmin(operator);
         User user = bankData.getUser(targetUserId);
         if (user == null) {
-            throw new AccountNotFoundException("查無使用者 ID: " + targetUserId);
+            throw new AccountNotFoundException("User ID not found: " + targetUserId);
         }
         user.unlockAccount();
     }
@@ -134,7 +134,7 @@ public class AdminService {
     private Account findAccountOrThrow(String accountNumber) throws AccountNotFoundException {
         Account account = bankData.getAccount(accountNumber);
         if (account == null) {
-            throw new AccountNotFoundException("查無銀行帳號: " + accountNumber);
+            throw new AccountNotFoundException("Account number not found: " + accountNumber);
         }
         return account;
     }
