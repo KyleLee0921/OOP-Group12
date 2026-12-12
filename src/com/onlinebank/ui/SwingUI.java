@@ -25,11 +25,15 @@ import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import java.awt.CardLayout;
 import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.RenderingHints;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.IOException;
@@ -76,6 +80,12 @@ public class SwingUI extends JFrame {
         setMinimumSize(new Dimension(780, 520));
         setLocationRelativeTo(null);
 
+        try {
+            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+        } catch (Exception ignored) {
+            // Fall back to default LookAndFeel
+        }
+
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
@@ -104,13 +114,38 @@ public class SwingUI extends JFrame {
         return new Font("Segoe UI", style, size);
     }
 
+    /**
+     * Builds a high-contrast solid-color button that renders consistently under Windows LookAndFeel.
+     */
+    public static JButton createPrimaryButton(String text, Color bgColor) {
+        JButton btn = new JButton(text) {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                Color fill = getModel().isPressed()
+                        ? bgColor.darker()
+                        : (getModel().isRollover() ? bgColor.brighter() : bgColor);
+                g2.setColor(fill);
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 8, 8);
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        btn.setFont(uiFont(Font.BOLD, 14));
+        btn.setForeground(Color.WHITE);
+        btn.setOpaque(false);
+        btn.setContentAreaFilled(false);
+        btn.setBorderPainted(false);
+        btn.setFocusPainted(false);
+        btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        btn.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
+        return btn;
+    }
+
     public void start() {
-        try {
-            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-            SwingUtilities.updateComponentTreeUI(this);
-        } catch (Exception ignored) {
-            // Fall back to default LookAndFeel
-        }
         SwingUtilities.invokeLater(() -> setVisible(true));
     }
 
@@ -138,8 +173,8 @@ public class SwingUI extends JFrame {
         card.add(title, gbc);
 
         JLabel subtitle = new JLabel("Online Bank Administration Portal — Sign In", SwingConstants.CENTER);
-        subtitle.setFont(uiFont(Font.PLAIN, 13));
-        subtitle.setForeground(Color.GRAY);
+        subtitle.setFont(uiFont(Font.PLAIN, 14));
+        subtitle.setForeground(new Color(71, 85, 105));
         gbc.gridy = 1;
         card.add(subtitle, gbc);
 
@@ -166,11 +201,7 @@ public class SwingUI extends JFrame {
         passwordField.setFont(uiFont(Font.PLAIN, 14));
         card.add(passwordField, gbc);
 
-        JButton loginBtn = new JButton("Sign In");
-        loginBtn.setFont(uiFont(Font.BOLD, 14));
-        loginBtn.setBackground(new Color(24, 64, 118));
-        loginBtn.setForeground(Color.WHITE);
-        loginBtn.setFocusPainted(false);
+        JButton loginBtn = createPrimaryButton("Sign In", new Color(24, 64, 118));
         loginBtn.addActionListener(e -> handleLogin());
         passwordField.addActionListener(e -> handleLogin());
 
@@ -191,8 +222,8 @@ public class SwingUI extends JFrame {
                 "<html><center>Default Demo Accounts — Admin: admin01 / admin123<br>Customers: cust01 / pass123 &nbsp;|&nbsp; cust02 / pass456</center></html>",
                 SwingConstants.CENTER
         );
-        hintLabel.setFont(uiFont(Font.PLAIN, 11));
-        hintLabel.setForeground(new Color(100, 116, 139));
+        hintLabel.setFont(uiFont(Font.PLAIN, 12));
+        hintLabel.setForeground(new Color(71, 85, 105));
         gbc.gridy = 6;
         card.add(hintLabel, gbc);
 
