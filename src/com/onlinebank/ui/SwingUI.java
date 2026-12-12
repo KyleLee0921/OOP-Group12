@@ -1,0 +1,245 @@
+package com.onlinebank.ui;
+
+import com.onlinebank.exception.AccountLockedException;
+import com.onlinebank.exception.InvalidLoginException;
+import com.onlinebank.model.Admin;
+import com.onlinebank.model.BankData;
+import com.onlinebank.model.Customer;
+import com.onlinebank.model.User;
+import com.onlinebank.service.AdminService;
+import com.onlinebank.service.AuthService;
+import com.onlinebank.service.StorageService;
+import com.onlinebank.service.TransactionHistoryService;
+import com.onlinebank.service.TransactionService;
+
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JTextField;
+import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
+import javax.swing.UIManager;
+import java.awt.BorderLayout;
+import java.awt.CardLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Insets;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.io.IOException;
+
+/**
+ * 線上銀行管理系統 Java Swing 主視窗。
+ * 使用 CardLayout 切換登入畫面、客戶面板（CustomerPanel）與管理員面板（AdminPanel）。
+ */
+public class SwingUI extends JFrame {
+    private static final long serialVersionUID = 1L;
+    private static final String CARD_LOGIN = "LOGIN";
+    private static final String CARD_CUSTOMER = "CUSTOMER";
+    private static final String CARD_ADMIN = "ADMIN";
+
+    private final BankData bankData;
+    private final AuthService authService;
+    private final StorageService storageService;
+    private final String dataFilePath;
+
+    private final CardLayout cardLayout;
+    private final JPanel cardContainer;
+    private final CustomerPanel customerPanel;
+    private final AdminPanel adminPanel;
+
+    private JTextField userIdField;
+    private JPasswordField passwordField;
+    private JLabel loginStatusLabel;
+
+    public SwingUI(BankData bankData,
+                   AuthService authService,
+                   AdminService adminService,
+                   TransactionService transactionService,
+                   TransactionHistoryService historyService,
+                   StorageService storageService,
+                   String dataFilePath) {
+        this.bankData = bankData;
+        this.authService = authService;
+        this.storageService = storageService;
+        this.dataFilePath = dataFilePath;
+
+        setTitle("線上銀行管理系統 (Online Bank Administration System)");
+        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+        setSize(920, 620);
+        setMinimumSize(new Dimension(780, 520));
+        setLocationRelativeTo(null);
+
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                saveData();
+                dispose();
+                System.exit(0);
+            }
+        });
+
+        cardLayout = new CardLayout();
+        cardContainer = new JPanel(cardLayout);
+
+        JPanel loginPanel = buildLoginPanel();
+        customerPanel = new CustomerPanel(this, transactionService, historyService);
+        adminPanel = new AdminPanel(this, adminService);
+
+        cardContainer.add(loginPanel, CARD_LOGIN);
+        cardContainer.add(customerPanel, CARD_CUSTOMER);
+        cardContainer.add(adminPanel, CARD_ADMIN);
+
+        add(cardContainer);
+        cardLayout.show(cardContainer, CARD_LOGIN);
+    }
+
+    public static Font uiFont(int style, int size) {
+        return new Font("Microsoft JhengHei UI", style, size);
+    }
+
+    public void start() {
+        try {
+            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+            SwingUtilities.updateComponentTreeUI(this);
+        } catch (Exception ignored) {
+            // 若無法套用系統外觀則維持預設外觀
+        }
+        SwingUtilities.invokeLater(() -> setVisible(true));
+    }
+
+    private JPanel buildLoginPanel() {
+        JPanel wrapper = new JPanel(new GridBagLayout());
+        wrapper.setBackground(new Color(240, 244, 248));
+
+        JPanel card = new JPanel(new GridBagLayout());
+        card.setBackground(Color.WHITE);
+        card.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(210, 220, 232), 1),
+                BorderFactory.createEmptyBorder(28, 36, 28, 36)
+        ));
+
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(8, 8, 8, 8);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+
+        JLabel title = new JLabel("Online Bank System", SwingConstants.CENTER);
+        title.setFont(uiFont(Font.BOLD, 22));
+        title.setForeground(new Color(24, 64, 118));
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.gridwidth = 2;
+        card.add(title, gbc);
+
+        JLabel subtitle = new JLabel("線上銀行管理系統 — 請登入", SwingConstants.CENTER);
+        subtitle.setFont(uiFont(Font.PLAIN, 13));
+        subtitle.setForeground(Color.GRAY);
+        gbc.gridy = 1;
+        card.add(subtitle, gbc);
+
+        gbc.gridwidth = 1;
+        gbc.gridy = 2;
+        gbc.gridx = 0;
+        JLabel idLabel = new JLabel("使用者 ID：");
+        idLabel.setFont(uiFont(Font.PLAIN, 14));
+        card.add(idLabel, gbc);
+
+        gbc.gridx = 1;
+        userIdField = new JTextField(18);
+        userIdField.setFont(uiFont(Font.PLAIN, 14));
+        card.add(userIdField, gbc);
+
+        gbc.gridy = 3;
+        gbc.gridx = 0;
+        JLabel pwdLabel = new JLabel("密碼：");
+        pwdLabel.setFont(uiFont(Font.PLAIN, 14));
+        card.add(pwdLabel, gbc);
+
+        gbc.gridx = 1;
+        passwordField = new JPasswordField(18);
+        passwordField.setFont(uiFont(Font.PLAIN, 14));
+        card.add(passwordField, gbc);
+
+        JButton loginBtn = new JButton("登入系統");
+        loginBtn.setFont(uiFont(Font.BOLD, 14));
+        loginBtn.setBackground(new Color(24, 64, 118));
+        loginBtn.setForeground(Color.WHITE);
+        loginBtn.setFocusPainted(false);
+        loginBtn.addActionListener(e -> handleLogin());
+        passwordField.addActionListener(e -> handleLogin());
+
+        gbc.gridy = 4;
+        gbc.gridx = 0;
+        gbc.gridwidth = 2;
+        gbc.insets = new Insets(14, 8, 6, 8);
+        card.add(loginBtn, gbc);
+
+        loginStatusLabel = new JLabel(" ", SwingConstants.CENTER);
+        loginStatusLabel.setFont(uiFont(Font.PLAIN, 12));
+        loginStatusLabel.setForeground(new Color(185, 28, 28));
+        gbc.gridy = 5;
+        gbc.insets = new Insets(4, 8, 4, 8);
+        card.add(loginStatusLabel, gbc);
+
+        JLabel hintLabel = new JLabel(
+                "<html><center>預設測試帳號 — 管理員: admin01 / admin123<br>客戶: cust01 / pass123　|　cust02 / pass456</center></html>",
+                SwingConstants.CENTER
+        );
+        hintLabel.setFont(uiFont(Font.PLAIN, 11));
+        hintLabel.setForeground(new Color(100, 116, 139));
+        gbc.gridy = 6;
+        card.add(hintLabel, gbc);
+
+        wrapper.add(card);
+        return wrapper;
+    }
+
+    private void handleLogin() {
+        String userId = userIdField.getText().trim();
+        String password = new String(passwordField.getPassword());
+
+        try {
+            User loggedIn = authService.login(userId, password);
+            saveData();
+            loginStatusLabel.setText(" ");
+            passwordField.setText("");
+
+            if (loggedIn instanceof Customer) {
+                customerPanel.setCustomer((Customer) loggedIn);
+                cardLayout.show(cardContainer, CARD_CUSTOMER);
+            } else if (loggedIn instanceof Admin) {
+                adminPanel.setAdmin((Admin) loggedIn);
+                cardLayout.show(cardContainer, CARD_ADMIN);
+            } else {
+                JOptionPane.showMessageDialog(this, "不支援的使用者角色。", "錯誤", JOptionPane.ERROR_MESSAGE);
+            }
+        } catch (InvalidLoginException | AccountLockedException ex) {
+            saveData();
+            loginStatusLabel.setText(ex.getMessage());
+        }
+    }
+
+    public void logout() {
+        saveData();
+        userIdField.setText("");
+        passwordField.setText("");
+        loginStatusLabel.setText(" ");
+        cardLayout.show(cardContainer, CARD_LOGIN);
+    }
+
+    void saveData() {
+        try {
+            storageService.save(bankData, dataFilePath);
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(this, "警告：資料存檔失敗（" + ex.getMessage() + "）",
+                    "存檔警告", JOptionPane.WARNING_MESSAGE);
+        }
+    }
+}

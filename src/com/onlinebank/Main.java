@@ -14,6 +14,7 @@ import com.onlinebank.service.StorageService;
 import com.onlinebank.service.TransactionHistoryService;
 import com.onlinebank.service.TransactionService;
 import com.onlinebank.ui.ConsoleUI;
+import com.onlinebank.ui.SwingUI;
 
 import java.io.File;
 import java.io.IOException;
@@ -34,16 +35,30 @@ public class Main {
         TransactionService transactionService = new TransactionService(bankData);
         TransactionHistoryService historyService = new TransactionHistoryService();
 
-        ConsoleUI ui = new ConsoleUI(
-                bankData,
-                authService,
-                adminService,
-                transactionService,
-                historyService,
-                storageService,
-                DATA_FILE_PATH
-        );
-        ui.start();
+        boolean useCli = args != null && args.length > 0 && "--cli".equalsIgnoreCase(args[0]);
+        if (useCli) {
+            ConsoleUI ui = new ConsoleUI(
+                    bankData,
+                    authService,
+                    adminService,
+                    transactionService,
+                    historyService,
+                    storageService,
+                    DATA_FILE_PATH
+            );
+            ui.start();
+        } else {
+            SwingUI ui = new SwingUI(
+                    bankData,
+                    authService,
+                    adminService,
+                    transactionService,
+                    historyService,
+                    storageService,
+                    DATA_FILE_PATH
+            );
+            ui.start();
+        }
     }
 
     private static BankData loadOrInitializeData(StorageService storageService, String filePath) {
