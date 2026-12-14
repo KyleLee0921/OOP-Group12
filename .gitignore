@@ -16,3 +16,6 @@ bin/
 .classpath
 .DS_Store
 Thumbs.db
+
+# Prebuilt launcher fallback for machines without a JDK
+!dist/OnlineBank.jar
